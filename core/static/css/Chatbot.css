@@ -1,0 +1,23 @@
+/* Floating Chatbot Button */
+.chatbot-container {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #0b5d6b;
+    padding: 14px;
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 9999;
+    transition: 0.3s ease-in-out;
+}
+
+.chatbot-container:hover {
+    transform: scale(1.12);
+    background: #097686;
+}
+
+.chatbot-logo {
+    width: 55px;
+    height: 55px;
+}

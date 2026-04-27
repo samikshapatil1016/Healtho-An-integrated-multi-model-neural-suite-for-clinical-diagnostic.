@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About • Healtho</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">HEALT<span style="color:#1b82d1">HO</span></div>
+      <nav class="nav">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'about' %}" class="active">About</a>
+      </nav>
+      <div><a class="btn" href="{% url 'contact' %}">Contact</a></div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:40px;">
+    <section class="about card" style="align-items:center; display:flex;">
+      <img src="{% static 'images/team.jpeg' %}" style="width:380px; border-radius:12px;" alt="team">
+      
+      <div class="about-text" style="margin-left:28px;">
+        <h2>About Healtho</h2>
+        <p style="color:var(--muted); margin-top:12px; max-width:560px;">
+          Healtho is a suite of clinical tools built to help hospitals make faster and safer decisions — combining digital stethoscope analysis, X-ray AI, and medicine guidance.
+        </p>
+        <ul style="margin-top:14px; color:var(--muted);">
+          <li>24/7 Emergency Support</li>
+          <li>AI-assisted diagnostics</li>
+          <li>Secure patient data</li>
+        </ul>
+        <div style="margin-top:16px; display: flex; gap: 10px;">
+          <a class="btn" href="{% url 'services' %}">Our Services</a>
+          
+          <a class="btn" href="{% static 'pdf/Healtho_Smart_Stethoscope.pdf' %}" target="_blank" style="background-color: #5eb4f6;">
+            User Manual
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© HEALTHO</div>
+  </footer>
+</body>
+</html>

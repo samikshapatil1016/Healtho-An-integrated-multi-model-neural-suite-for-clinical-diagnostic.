@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Stethoscope • Connect</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+          --primary:#1b82d1;
+          --bg:#f4f9ff;
+          --card:#ffffff;
+          --text:#123348;
+          --muted:#6b7885;
+          --shadow:0 12px 30px rgba(27,130,209,.15);
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box;}
+
+        body{
+          font-family:'Plus Jakarta Sans',sans-serif;
+          background:var(--bg);
+          color:var(--text);
+        }
+
+        header{
+          background:#fff;
+          box-shadow:0 4px 18px rgba(0,0,0,.05);
+        }
+
+        .header-inner{
+          max-width:1200px;
+          margin:auto;
+          padding:18px 24px;
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+        }
+
+        .logo{
+          font-size:22px;
+          font-weight:700;
+        }
+
+        .logo span{ color:var(--primary); }
+
+        .btn{
+          background:var(--primary);
+          color:#fff;
+          padding:10px 22px;
+          border-radius:30px;
+          text-decoration:none;
+          font-weight:600;
+          cursor:pointer;
+          display: inline-block;
+          border: none;
+        }
+
+        .container{
+          max-width:520px;
+          margin:80px auto;
+          padding:0 20px;
+        }
+
+        .card{
+          background:var(--card);
+          border-radius:22px;
+          padding:30px;
+          box-shadow:var(--shadow);
+          text-align:center;
+        }
+
+        .card h2{ margin-bottom:10px; }
+
+        .card p{
+          color:var(--muted);
+          margin-bottom:22px;
+        }
+
+        .select, input{
+          width:100%;
+          padding:12px;
+          border-radius:12px;
+          border:1px solid #dce8f3;
+          margin-bottom:14px;
+          font-size:15px;
+        }
+
+        #statusBox, #successBox{
+          display:none;
+          margin-top:20px;
+        }
+
+        .loader{
+          width:42px;
+          height:42px;
+          border:5px solid #dbeafe;
+          border-top:5px solid var(--primary);
+          border-radius:50%;
+          animation:spin 1s linear infinite;
+          margin:0 auto 12px;
+        }
+
+        @keyframes spin{
+          0%{transform:rotate(0)}
+          100%{transform:rotate(360deg)}
+        }
+
+        .tick{
+          width:60px;
+          height:60px;
+          border-radius:50%;
+          background:var(--primary);
+          color:#fff;
+          font-size:34px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          margin:0 auto 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">HEALT<span>HO</span></div>
+        <a href="{% url 'doctor_dashboard' %}" class="btn">Back</a>
+    </div>
+</header>
+
+<main class="container">
+    <div class="card">
+        <h2>Connect Smart Stethoscope</h2>
+        <p>Securely connect your device before diagnosis</p>
+
+        {% csrf_token %}
+
+        <input id="deviceID" placeholder="Stethoscope ID (e.g. STH-90821)">
+        
+        <select id="connType" class="select">
+            <option value="">Select Connection Type</option>
+            <option value="Bluetooth">Bluetooth</option>
+            <option value="USB">USB</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+        </select>
+
+        <button class="btn" style="width:100%" onclick="connectDevice()">Connect Device</button>
+
+        <div id="statusBox">
+            <div class="loader"></div>
+            <p>Connecting to device...</p>
+        </div>
+
+        <div id="successBox">
+            <div class="tick">✔</div>
+            <p>Device connected successfully</p>
+        </div>
+    </div>
+</main>
+
+<script>
+function connectDevice(){
+    const id = document.getElementById("deviceID").value.trim();
+    const type = document.getElementById("connType").value;
+
+    if(!id || !type){
+        alert("Please enter device ID and connection type");
+        return;
+    }
+
+    document.getElementById("statusBox").style.display="block";
+
+    setTimeout(()=>{
+        document.getElementById("statusBox").style.display="none";
+        document.getElementById("successBox").style.display="block";
+
+        localStorage.setItem("stethoID", id);
+        localStorage.setItem("stethoConn", type);
+
+        setTimeout(()=>{
+            // Redirect using Django URL pattern
+            window.location.href = "{% url 'smart_stethoscope' %}";
+        }, 1500);
+
+    }, 2000);
+}
+</script>
+
+</body>
+</html>

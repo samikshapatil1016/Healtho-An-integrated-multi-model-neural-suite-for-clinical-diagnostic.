@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medimate | Patient Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root { --medimate-primary: #0d6efd; --medimate-bg: #f8f9fa; }
+        body { background-color: var(--medimate-bg); font-family: 'Inter', sans-serif; }
+        .search-bar { border-radius: 50px; padding-left: 20px; border: 2px solid #dee2e6; }
+        .card-patient { border: none; border-radius: 12px; transition: 0.3s; }
+        .card-patient:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .severity-badge { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .modal-content { border-radius: 15px; border: none; }
+        .btn-add { border-radius: 50px; padding: 10px 25px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold text-dark">Patient Directory</h1>
+            <p class="text-muted">Manage and register medical records for Medimate</p>
+        </div>
+        <button class="btn btn-primary btn-add shadow" data-bs-toggle="modal" data-bs-target="#addPatientModal">
+            <i class="bi bi-person-plus-fill me-2"></i> Add New Patient
+        </button>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <form method="GET" action="{% url 'patient_management' %}" class="input-group shadow-sm rounded-pill">
+                <input type="text" name="search" class="form-control search-bar" placeholder="Search by name or Patient ID..." value="{{ query }}">
+                <button class="btn btn-white border-0" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for patient in patients %}
+        <div class="col-md-4">
+            <div class="card card-patient h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-primary small fw-bold">ID: {{ patient.patient_id }}</span>
+                            <h5 class="card-title fw-bold mb-0 mt-1">{{ patient.name }}</h5>
+                        </div>
+                        <span class="badge severity-badge 
+                            {% if patient.severity_level == 'CRITICAL' %}bg-danger
+                            {% elif patient.severity_level == 'SEVERE' %}bg-warning text-dark
+                            {% else %}bg-success{% endif %}">
+                            {{ patient.severity_level }}
+                        </span>
+                    </div>
+                    
+                    <div class="mb-3 small">
+                        <div class="text-muted"><i class="bi bi-calendar-event me-2"></i>Age: {{ patient.age }} | {{ patient.gender }}</div>
+                        <div class="text-muted"><i class="bi bi-telephone-plus me-2"></i>Emergency: {{ patient.emergency_contact_number }}</div>
+                    </div>
+
+                    <div class="bg-light p-2 rounded small mb-3">
+                        <strong>Medications:</strong><br>
+                        <span class="text-truncate d-block">{{ patient.medications|default:"None listed" }}</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline-primary btn-sm">View Full History</a>
+                        <a href="{% url 'delete_patient' patient.pk %}" class="btn btn-link text-danger btn-sm text-decoration-none" onclick="return confirm('Delete this record?')">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <img src="https://cdn-icons-png.flaticon.com/512/5058/5058432.png" width="100" class="mb-3 opacity-50">
+            <h4 class="text-muted">No patients found.</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="addPatientModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST" action="{% url 'patient_management' %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Register New Patient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Patient ID</label>
+                        <input type="text" name="pid" class="form-control" placeholder="e.g. PAT-101" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Full Name</label>
+                        <input type="text" name="pname" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Age</label>
+                        <input type="number" name="page" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Gender</label>
+                        <select name="pgender" class="form-select">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Severity Status</label>
+                        <select name="pseverity" class="form-select">
+                            <option value="MILD">Mild</option>
+                            <option value="MODERATE">Moderate</option>
+                            <option value="SEVERE">Severe</option>
+                            <option value="CRITICAL">Critical</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-danger">Emergency Contact Name</label>
+                        <input type="text" name="e_name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-danger">Emergency Phone</label>
+                        <input type="text" name="e_phone" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Medical History / Diseases</label>
+                        <textarea name="pdisease" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Current Medications</label>
+                        <input type="text" name="pmeds" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Next Checkup Date</label>
+                        <input type="datetime-local" name="pnext_date" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary px-4">Save Patient Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

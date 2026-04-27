@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistant Nurse • Healtho</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">HEALT<span style="color:#1b82d1">HO</span></div>
+      <nav class="nav">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'doctor_dashboard' %}">Dashboard</a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+      <div><a class="btn" href="{% url 'home' %}">Back</a></div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:40px;">
+    <div class="card">
+      <h2>Assistant Nurse — Details</h2>
+      <p class="kv">Fill nurse information to continue</p>
+
+      <form method="POST" style="margin-top:16px;">
+        {% csrf_token %} <label class="label">Nurse Name</label>
+        <input id="nurseName" name="nurse_name" class="input" placeholder="e.g. S. Patil">
+
+        <label class="label" style="margin-top:12px">Nurse ID</label>
+        <input id="nurseId" name="nurse_id" class="input" placeholder="e.g. N-2034">
+
+        <label class="label" style="margin-top:12px">Assigned Doctor</label>
+        <input name="assigned_doctor" class="input" placeholder="Dr. R. Sharma">
+
+        <label class="label" style="margin-top:12px">Ward / Room</label>
+        <input name="ward_room" class="input" placeholder="Ward 5A - Room 12">
+
+        <label class="label" style="margin-top:12px">Shift</label>
+        <select name="shift" class="input">
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Night</option>
+        </select>
+
+        <div class="actions" style="margin-top:18px;">
+          <a class="btn" href="{% url 'doctor_dashboard' %}">Proceed to Dashboard</a>
+          <a class="btn ghost" href="{% url 'home' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© HEALTHO</div>
+  </footer>
+</body>
+</html>

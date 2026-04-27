@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Medimate • Register</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <style>
+        .center-wrap { max-width: 520px; margin: 60px auto; }
+        .card-centered { padding: 28px; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.06); }
+        .logo-ic { width:52px; height:52px; margin: 0 auto 8px; background:#1b82d1; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:22px;}
+        h2 { text-align:center; color:#123348; margin:6px 0 6px; }
+        p.lead { text-align:center; color:#6b7885; margin-bottom:18px; }
+        label { display:block; margin-top:12px; color:#274a63; font-weight:600; }
+        .input, select { width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e6ecf5; background:#fbfeff; margin-top:6px; }
+        .btn-primary { background:#1b82d1; color:#fff; padding:12px; border-radius:10px; border:none; width:100%; font-weight:700; margin-top:18px; cursor:pointer; }
+        .link { text-align:center; display:block; margin-top:12px; color:#1b82d1; text-decoration:none; }
+        
+        /* Message styling for Django Alerts */
+        .alert { padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-size: 14px; }
+        .alert-error { background: #fee2e2; color: #b91c1c; }
+        .alert-success { background: #dcfce7; color: #15803d; }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <div class="logo">HEALT<span style="color:#1b82d1">HO</span></div>
+    </div>
+</header>
+
+<main class="container center-wrap">
+    <div class="card-centered">
+        <div class="logo-ic">⚕️</div>
+        <h2>Patient Record System</h2>
+        <p class="lead">Medical Records Management</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %} <label for="regDocID">Doctor ID *</label>
+            <input type="text" name="doc_id" id="regDocID" class="input" placeholder="Create your doctor ID" required>
+
+            <label for="regName">Full Name *</label>
+            <input type="text" name="full_name" id="regName" class="input" placeholder="Dr. Jane Doe" required>
+
+            <label for="regSpec">Specialization</label>
+            <input type="text" name="specialization" id="regSpec" class="input" placeholder="e.g., Cardiology, Pediatrics">
+
+            <label for="regDept">Branch / Department</label>
+            <input type="text" name="department" id="regDept" class="input" placeholder="e.g., Emergency, Outpatient">
+
+            <button type="submit" class="btn-primary">Register</button>
+        </form>
+
+        <a class="link" href="{% url 'medimate' %}">Already have an account? Login</a>
+    </div>
+</main>
+
+</body>
+</html>

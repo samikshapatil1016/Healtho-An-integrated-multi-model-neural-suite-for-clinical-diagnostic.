@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Login • Healtho</title>
+  
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+  <style>
+    body { background: linear-gradient(180deg,#e9f5ff,#ffffff); }
+    .login-box {
+      width: 420px; margin: 80px auto; padding: 30px;
+      background: white; border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08); text-align: center;
+    }
+    .login-title {
+      font-size: 26px; font-weight: 800; margin-bottom: 20px; color:#0b6fb2;
+    }
+    .input {
+      width:100%; padding:12px; margin:10px 0;
+      border-radius:10px; border:1px solid #cfd9e2; background:#f7fbff;
+      box-sizing: border-box; /* Ensures padding doesn't break width */
+    }
+    .btn-login {
+      width:100%; padding:12px; margin-top:14px;
+      background:#1b82d1; color:white; border-radius:10px;
+      text-decoration:none; display:block; font-weight:700;
+      cursor: pointer; border: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo">HEALT<span style="color:#1b82d1">HO</span></div>
+    <nav class="nav">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'about' %}">About</a>
+    </nav>
+  </div>
+</header>
+
+<div class="login-box">
+  <div class="login-title">Doctor Login</div>
+
+  <input type="text" class="input" placeholder="Doctor Name" id="docName">
+  <input type="text" class="input" placeholder="Doctor ID" id="docId">
+  <input type="text" class="input" placeholder="Specialization" id="docSpec">
+  <input type="password" class="input" placeholder="Password" id="docPass">
+
+  <button class="btn-login" onclick="doctorLogin()">Login</button>
+</div>
+
+<script>
+function doctorLogin() {
+  let name = document.getElementById("docName").value;
+  let id   = document.getElementById("docId").value;
+  let spec = document.getElementById("docSpec").value;
+  let pass = document.getElementById("docPass").value;
+
+  if (!name || !id || !spec || !pass) {
+    alert("Please fill all fields!");
+    return;
+  }
+
+  // Simple password check
+  if (pass !== "12345") {
+    alert("Invalid password!");
+    return;
+  }
+
+  // Save doctor info to browser storage
+  localStorage.setItem("doctorName", name);
+  localStorage.setItem("doctorID", id);
+  localStorage.setItem("doctorSpec", spec);
+
+  // Redirect to Dashboard
+  window.location.href = "{% url 'doctor_dashboard' %}";
+}
+</script>
+
+</body>
+</html>

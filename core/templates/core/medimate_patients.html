@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medimate • Patients</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<style>
+/* Layout */
+.wrapper { display:flex; height:100vh; background:#f5faff; }
+
+.sidebar {
+  width:240px;
+  background:#1b82d1;
+  color:#fff;
+  padding:20px 0;
+}
+.sidebar h2 { text-align:center; margin-bottom:20px; }
+.sidebar a {
+  display:block; padding:14px 20px; color:#fff;
+  text-decoration:none; font-weight:600;
+}
+.sidebar a.active, .sidebar a:hover { background:#166cad; }
+
+.main {
+  flex:1; padding:30px; overflow-y:auto;
+}
+
+/* Top Bar */
+.top-bar {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:20px;
+}
+.top-bar h1 { color:#123348; }
+
+/* Buttons */
+.btn {
+  background:#1b82d1; color:#fff; border:none;
+  padding:10px 16px; border-radius:8px;
+  font-weight:600; cursor:pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn.small { padding:6px 10px; font-size:14px; }
+.btn.red { background:#e63946; }
+.btn.gray { background:#6c757d; }
+
+/* Card */
+.card {
+  background:#fff; padding:20px;
+  border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.08);
+}
+
+/* Search */
+.search-box {
+  margin-bottom:15px;
+}
+.search-box input {
+  width:100%; padding:12px;
+  border-radius:10px; border:1px solid #d6e3ec;
+}
+
+/* Table */
+table {
+  width:100%; border-collapse:collapse;
+}
+th, td {
+  padding:12px;
+  border-bottom:1px solid #eee;
+  text-align:left;
+}
+th { background:#f0f6ff; }
+
+/* Form */
+.form-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.form-grid input, .form-grid select {
+  padding:12px; border-radius:10px;
+  border:1px solid #d6e3ec;
+  width: 100%;
+}
+.hidden { display:none; }
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <div class="sidebar">
+    <h2>Medimate</h2>
+    <a href="{% url 'doctor_dashboard' %}">Dashboard</a>
+    <a class="active" href="{% url 'patient_management' %}">Patients</a>
+    <a href="{% url 'home' %}">Back to Home</a>
+  </div>
+
+  <div class="main">
+
+    <div class="top-bar">
+      <h1>Patients Record Management</h1>
+      <button class="btn" onclick="showAddForm()">+ Add Patient</button>
+    </div>
+
+    <div id="addForm" class="card hidden">
+      <h3>Add New Patient</h3><br>
+      <form method="POST" action="{% url 'patient_management' %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          <input name="pid" placeholder="Patient ID" required>
+          <input name="pname" placeholder="Full Name" required>
+          <input name="page" type="number" placeholder="Age" required>
+          <select name="pgender" required>
+            <option value="">Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+          <input name="pdisease" placeholder="Disease" required>
+        </div><br>
+        <button type="submit" class="btn">Save Patient</button>
+        <button type="button" class="btn gray" onclick="hideAddForm()">Cancel</button>
+      </form>
+    </div>
+
+    <br>
+
+    <div class="card">
+      <div class="search-box">
+        <form method="GET" action="{% url 'patient_management' %}">
+          <input name="search" id="search" placeholder="Search patient by name..." value="{{ query|default:'' }}">
+        </form>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Disease</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="patientTable">
+          {% for patient in patients %}
+          <tr>
+            <td>{{ patient.patient_id }}</td>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.age }}</td>
+            <td>{{ patient.gender }}</td>
+            <td>{{ patient.disease }}</td>
+            <td>
+              <button class="btn small">View</button>
+              <a href="{% url 'delete_patient' patient.id %}" class="btn small red" onclick="return confirm('Are you sure?')">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" style="text-align: center;">No patients found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function showAddForm(){
+  document.getElementById("addForm").classList.remove("hidden");
+}
+
+function hideAddForm(){
+  document.getElementById("addForm").classList.add("hidden");
+}
+</script>
+
+</body>
+</html>

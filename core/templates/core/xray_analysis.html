@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Precision AI Diagnostics • Healtho</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <style>
+    :root {
+      --primary: #1b82d1;
+      --primary-soft: #eef7ff;
+      --accent: #0b6fb2;
+      --border-color: #cfd9e2;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --white: #ffffff;
+      --success: #10b981;
+    }
+
+    body { 
+      background: linear-gradient(180deg, #f8fbff, #ffffff);
+      color: var(--text-dark);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .med-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .med-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .med-header h3 { margin: 0; color: var(--accent); font-weight: 800; }
+
+    /* Model Selector Styling */
+    .model-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .model-option {
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+      background: var(--white);
+    }
+
+    .model-option:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .model-option.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .model-option i { display: block; font-size: 18px; margin-bottom: 5px; }
+    .model-option span { font-size: 12px; font-weight: 700; color: var(--text-dark); }
+
+    .drop-terminal {
+      position: relative;
+      border: 2px dashed var(--border-color);
+      background: #fcfdfe;
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      transition: 0.3s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .drop-terminal:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .scan-line {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 3px;
+      background: var(--primary);
+      box-shadow: 0 0 15px var(--primary);
+      display: none;
+      z-index: 5;
+      animation: scanEffect 2s infinite linear;
+    }
+
+    @keyframes scanEffect {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    .metric-box {
+      background: var(--primary-soft);
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .metric-label { font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric-value { font-size: 20px; font-weight: 800; color: var(--accent); display: block; margin-top: 5px; }
+
+    .confidence-bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+    .confidence-bar-fill { width: 0%; height: 100%; background: var(--primary); transition: 1s ease-out; }
+
+    .btn-analyze {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 15px;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-analyze:hover:not(:disabled) { background: var(--accent); transform: translateY(-2px); }
+    .btn-analyze:disabled { background: #cbd5e0; cursor: not-allowed; opacity: 0.7; }
+
+    #previewImg { width: 100%; border-radius: 12px; display: none; margin-top: 10px; border: 1px solid var(--border-color); }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo">HEALT<span style="color:var(--primary)">HO</span></div>
+    <nav class="nav">
+      <a href="{% url 'doctor_dashboard' %}">Dashboard</a>
+    </nav>
+    <div><a class="btn ghost" href="{% url 'home' %}">Home</a></div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="main-grid">
+    
+    <div class="med-card">
+      <div class="med-header">
+        <h3>Analysis Terminal</h3>
+        <span style="font-size: 11px; color: var(--success); font-weight: 700; background: #d1fae5; padding: 4px 8px; border-radius: 20px;">AI ENGINE ONLINE</span>
+      </div>
+
+      <p class="metric-label" style="margin-bottom: 10px;">Select Diagnostic Target</p>
+      <div class="model-selector" id="modelSelection">
+        <div class="model-option active" onclick="selectModel('xray', this)">
+          <span>Chest X-Ray</span>
+        </div>
+        <div class="model-option" onclick="selectModel('brain', this)">
+          <span>Brain MRI</span>
+        </div>
+        <div class="model-option" onclick="selectModel('stomach', this)">
+          <span>Stomach CT</span>
+        </div>
+        <div class="model-option" onclick="selectModel('malaria', this)">
+          <span>Blood Smear</span>
+        </div>
+      </div>
+      
+      <div class="drop-terminal" id="terminal">
+        <div class="scan-line" id="scanner"></div>
+        <div id="promptText">
+          <p style="font-weight: 700; margin-bottom: 5px;">Upload Medical Scan</p>
+          <p style="font-size: 12px; color: var(--text-light);">Drag & Drop or Click to Browse</p>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" 
+               style="position: absolute; inset: 0; opacity: 0; cursor: pointer;" 
+               onchange="handleImage(event)">
+        <img id="previewImg" src="#" />
+      </div>
+
+      <button class="btn-analyze" id="analyzeBtn" onclick="startInference()">Start AI Analysis</button>
+    </div>
+
+    <div class="med-card">
+      <div class="med-header">
+        <h3>Clinical Insights</h3>
+      </div>
+
+      <div id="resultsLayer" style="opacity: 0.3; transition: 0.5s;">
+        <div class="metric-box">
+          <span class="metric-label">AI Finding</span>
+          <span class="metric-value" id="labelOutput">Waiting...</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-label">Detection Confidence</span>
+          <span class="metric-value" id="confOutput">0.0%</span>
+          <div class="confidence-bar-bg">
+            <div class="confidence-bar-fill" id="confBar"></div>
+          </div>
+        </div>
+
+        <div class="metric-box" style="background: #ffffff; border: 1px solid var(--border-color);">
+          <span class="metric-label">Automated Report Summary</span>
+          <p id="noteOutput" style="font-size: 13px; line-height: 1.6; color: var(--text-dark); margin-top: 10px;">
+            The neural engine is awaiting a valid scan upload. Select the target area and provide a clear medical image to generate results.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  let selectedType = 'xray'; // Default
+
+  function selectModel(type, element) {
+    selectedType = type;
+    // Update active class
+    document.querySelectorAll('.model-option').forEach(opt => opt.classList.remove('active'));
+    element.classList.add('active');
+    
+    // Update UI text to be helpful
+    document.getElementById('promptText').querySelector('p').innerText = `Select ${type.toUpperCase()} Scan`;
+  }
+
+  function handleImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById('previewImg');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        document.getElementById('promptText').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  async function startInference() {
+    const fileInput = document.getElementById('imageInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    
+    if (!fileInput.files.length) return alert("Please provide a scan for analysis.");
+
+    // UI Animations
+    const scanner = document.getElementById('scanner');
+    const results = document.getElementById('resultsLayer');
+    
+    scanner.style.display = 'block';
+    results.style.opacity = '1';
+    analyzeBtn.disabled = true;
+    document.getElementById('labelOutput').innerText = "Processing...";
+
+    const formData = new FormData();
+    formData.append('image', fileInput.files[0]);
+    formData.append('type', selectedType); // Uses the aesthetic selection
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+    try {
+      const response = await fetch("{% url 'analyze_scan' %}", {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        document.getElementById('labelOutput').innerText = data.label;
+        document.getElementById('confOutput').innerText = data.confidence;
+        document.getElementById('confBar').style.width = data.confidence;
+        document.getElementById('noteOutput').innerText = `Primary finding for ${selectedType.toUpperCase()} scan: ${data.label}. The model reports a confidence of ${data.confidence}. (Disclaimer: AI results require expert clinical verification).`;
+      } else {
+        alert("System Error: " + data.error);
+      }
+    } catch (error) {
+      alert("Connectivity Error: Could not reach AI server.");
+    } finally {
+      scanner.style.display = 'none';
+      analyzeBtn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>

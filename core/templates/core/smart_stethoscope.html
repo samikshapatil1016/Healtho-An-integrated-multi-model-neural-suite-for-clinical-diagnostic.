@@ -1,0 +1,373 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Stethoscope • Healtho</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1b82d1;
+            --light: #f3f9ff;
+            --card: #ffffff;
+            --text: #123348;
+            --muted: #6b7885;
+            --shadow: 0 12px 30px rgba(27, 130, 209, .12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, #f6fbff, #ffffff);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,.05);
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 22px; font-weight: 700; }
+        .logo span { color: var(--primary); }
+        
+        nav a {
+            text-decoration: none;
+            color: #4b647a;
+            font-weight: 600;
+            margin-right: 18px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 36px 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+        }
+
+        .label { font-weight: 600; margin-bottom: 8px; display: block; }
+
+        .input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #dce7f2;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+            display: inline-block;
+        }
+        .btn:disabled { background: #6b7885; cursor: not-allowed; opacity: 0.7; }
+        .btn.ghost { background: #eaf4ff; color: var(--primary); margin-left: 10px; }
+
+        canvas {
+            width: 100%;
+            background: #f0f7ff;
+            border-radius: 14px;
+            height: 150px;
+        }
+
+        .result-box {
+            background: #f8fbff;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* New Styles for Quick Add */
+        .quick-add-box {
+            background: #fdfdfd;
+            border: 1px dashed #dce7f2;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer { text-align: center; padding: 40px; color: var(--muted); }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">HEALT<span>HO</span></div>
+        <nav>
+            <a href="{% url 'doctor_dashboard' %}">Dashboard</a>
+        </nav>
+        <a class="btn" href="{% url 'home' %}">Home</a>
+    </div>
+</header>
+
+<main class="container">
+    <h2>Smart Stethoscope — Lung Sound Prediction</h2>
+
+    <div class="card" style="margin-top:16px; display: flex; gap: 40px; align-items: center;">
+        <p>Device ID: <strong id="dID">STETHO-001</strong></p>
+        <p>Status: <span style="color: #27ae60; font-weight: bold;">● Connected</span></p>
+    </div>
+
+    <div class="card">
+        <h4>Live Waveform Visualization</h4>
+        <canvas id="waveform"></canvas>
+        <p style="color:var(--muted); font-size: 0.9rem; margin-top: 10px;">
+            This graph visualizes the audio amplitude. Clear peaks usually represent rhythmic breathing cycles.
+        </p>
+    </div>
+
+    <div class="card">
+        <form id="predictionForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <label class="label" style="margin-bottom: 0;">Assign to Patient</label>
+                <button type="button" onclick="toggleQuickAdd()" style="background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer; font-size:0.85rem;">+ Quick Add Patient</button>
+            </div>
+
+            <div id="quickAddBox" class="quick-add-box">
+                <p style="font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; color: var(--primary);">REGISTER NEW PATIENT</p>
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px;">
+                    <input type="text" id="newName" class="input" placeholder="Full Name">
+                    <input type="text" id="newID" class="input" placeholder="Patient ID (e.g. MED-01)">
+                </div>
+                <button type="button" class="btn" style="padding: 8px 15px; font-size: 0.8rem;" id="savePatientBtn">Add to Records</button>
+                <button type="button" onclick="toggleQuickAdd()" style="background:none; border:none; margin-left:10px; font-size:0.8rem; color:var(--muted);">Cancel</button>
+            </div>
+
+           <select name="patient_id" class="input" required id="patientSelect">
+                <option value="" disabled selected>Select Patient from Records</option>
+                {% for p in patients %}
+                    <option value="{{ p.id }}">{{ p.name }} (ID: {{ p.patient_id }})</option>
+                {% endfor %}
+            </select>
+
+            <label class="label">Upload Recorded Sound (WAV)</label>
+            <input type="file" id="audioFile" name="audio_file" class="input" accept="audio/wav, audio/x-wav">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <input class="input" name="age" type="number" placeholder="Confirm Patient Age">
+                <input class="input" name="symptoms" type="text" placeholder="Symptoms (e.g. Cough)">
+            </div>
+
+            <div style="margin-top: 10px;">
+                <button type="button" class="btn" id="predictBtn">Analyze with AI</button>
+                <a class="btn ghost" href="{% url 'doctor_dashboard' %}">Back</a>
+            </div>
+        </form>
+
+        <div id="resultSection" class="result-box" style="display: none;">
+            <h4 style="margin-bottom: 15px;">AI Diagnostic Result</h4>
+            <p style="margin-bottom: 8px;">Detected Label: <strong id="label" style="color: var(--primary); text-transform: uppercase;">—</strong></p>
+            <p style="margin-bottom: 8px;">AI Confidence: <strong id="conf">—</strong></p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #dce7f2;">
+            <p style="color:var(--text);">
+                <strong>Clinical Advice:</strong> <span id="advice" style="color: var(--muted);"></span>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer>
+    © 2025 Healtho • AI-Powered Respiratory Analysis
+</footer>
+
+<script>
+// --- CONFIGURATION ---
+const BUFFER_SECONDS = 5.0; 
+const SAMPLE_RATE = 16000;
+let audioBuffer = null;
+let startTime = 0;
+let isPlaying = false;
+let animationId = null;
+
+const fileInput = document.getElementById("audioFile");
+const canvas = document.getElementById("waveform");
+const ctx = canvas.getContext("2d");
+const predictBtn = document.getElementById("predictBtn");
+
+canvas.width = canvas.offsetWidth;
+
+// --- 1. UI HELPERS ---
+function toggleQuickAdd() {
+    const box = document.getElementById('quickAddBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+}
+
+// --- 2. QUICK ADD LOGIC ---
+document.getElementById('savePatientBtn').onclick = async function() {
+    const name = document.getElementById('newName').value;
+    const pIdStr = document.getElementById('newID').value; // e.g., "MED-01"
+    
+    if(!name || !pIdStr) { alert("Please enter both Name and ID"); return; }
+
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('patient_id_str', pIdStr); // Custom string ID
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    formData.append('quick_add_only', 'true'); // Flag for the view
+
+    try {
+        const response = await fetch("{% url 'stethoscope_api' %}", {
+            method: "POST",
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        if (response.ok) {
+            // This is the most important line: it reloads the page 
+            // so the 'smart_stethoscope' view runs again and fetches the new list.
+            location.reload(); 
+        } else {
+            alert("Error saving patient.");
+        }
+    } catch (e) {
+        console.error(e);
+    }
+};
+
+// --- 3. SCROLLING VISUALIZATION ENGINE ---
+function drawScrollingWaveform() {
+    if (!audioBuffer || !isPlaying) return;
+    const now = (new Date().getTime() - startTime) / 1000; 
+    const data = audioBuffer.getChannelData(0);
+    const totalDuration = audioBuffer.duration;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#1b82d1"; 
+    const width = canvas.width;
+    const height = canvas.height;
+    const midY = height / 2;
+    const samplesPerPixel = (BUFFER_SECONDS * audioBuffer.sampleRate) / width;
+    for (let x = 0; x < width; x++) {
+        const timeAtPixel = (now - BUFFER_SECONDS) + (x / width) * BUFFER_SECONDS;
+        if (timeAtPixel >= 0 && timeAtPixel < totalDuration) {
+            const startSample = Math.floor(timeAtPixel * audioBuffer.sampleRate);
+            const endSample = Math.floor(startSample + samplesPerPixel);
+            let min = 0; let max = 0;
+            for (let i = startSample; i < endSample; i++) {
+                const val = data[i] || 0;
+                if (val < min) min = val;
+                if (val > max) max = val;
+            }
+            const yMin = midY + (min * midY);
+            const yMax = midY + (max * midY);
+            ctx.fillRect(x, yMin, 1, Math.max(1, yMax - yMin));
+        }
+    }
+    if (now > totalDuration + 1) {
+        isPlaying = false;
+        cancelAnimationFrame(animationId);
+    } else {
+        animationId = requestAnimationFrame(drawScrollingWaveform);
+    }
+}
+
+fileInput.addEventListener("change", async function() {
+    const file = this.files[0];
+    if (!file) return;
+    const arrayBuffer = await file.arrayBuffer();
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SAMPLE_RATE });
+    try {
+        audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+        if (animationId) cancelAnimationFrame(animationId);
+        startTime = new Date().getTime();
+        isPlaying = true;
+        drawScrollingWaveform();
+    } catch (e) {
+        console.error("Audio decoding failed", e);
+    }
+});
+
+// --- 4. AJAX PREDICTION ---
+predictBtn.onclick = async function() {
+    const file = fileInput.files[0];
+    const patientId = document.getElementById("patientSelect").value;
+
+    if (!file || !patientId) {
+        alert("Please select a patient and upload a WAV file.");
+        return;
+    }
+
+    const btn = this;
+    const originalText = btn.innerText;
+    btn.innerText = "Analyzing...";
+    btn.disabled = true;
+
+    // Use FormData to send the file and the selected patient ID
+    const formData = new FormData(document.getElementById("predictionForm"));
+
+    try {
+        const response = await fetch("{% url 'stethoscope_api' %}", {
+            method: "POST",
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+            alert("Model Error: " + data.error);
+        } else {
+            // SHOW THE RESULT BOX
+            document.getElementById("resultSection").style.display = "block";
+            
+            // FILL THE DATA
+            document.getElementById("label").innerText = data.label;
+            document.getElementById("conf").innerText = data.confidence;
+            
+            // Handle the advice field (ensure it's not empty)
+            const adviceElem = document.getElementById("advice");
+            if (adviceElem) {
+                adviceElem.innerText = data.advice || "No specific clinical advice provided.";
+            }
+
+            // SMOOTH SCROLL TO RESULT
+            document.getElementById("resultSection").scrollIntoView({ behavior: 'smooth' });
+        }
+    } catch (error) {
+        console.error("Prediction failed", error);
+        alert("Connection Error. Check Django console.");
+    } finally {
+        btn.innerText = originalText;
+        btn.disabled = false;
+    }
+};
+</script>
+</body>
+</html>

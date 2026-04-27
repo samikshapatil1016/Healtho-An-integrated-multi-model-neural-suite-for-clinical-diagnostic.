@@ -1,0 +1,296 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doctor Panel • Healtho</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #1b82d1;
+      --primary-soft: #f0f7ff;
+      --text-dark: #1e293b;
+      --text-gray: #64748b;
+      --white: #ffffff;
+      --bg-body: #f8fafc;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    /* --- Navigation --- */
+    .header {
+      background: var(--white);
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--text-dark);
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--primary); }
+
+    .btn-logout {
+      background: #fff;
+      color: #e11d48;
+      border: 1.5px solid #ffe4e6;
+      padding: 8px 20px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .btn-logout:hover {
+      background: #fff1f2;
+      border-color: #e11d48;
+    }
+
+    /* --- Main Layout --- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 2.5rem;
+      padding: 50px 0;
+    }
+
+    /* --- Sidebar --- */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .side-card {
+      background: var(--white);
+      padding: 28px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .side-card h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-gray);
+      margin-bottom: 20px;
+      font-weight: 800;
+    }
+
+    /* Profile Card at Top */
+    .profile-card {
+      background: var(--primary-soft);
+      border: 1px solid #dbeafe;
+    }
+
+    .profile-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+    .profile-card p { color: var(--primary); font-size: 0.85rem; font-weight: 700; margin-bottom: 20px; }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .info-item span { color: var(--text-gray); }
+    .info-item strong { color: var(--text-dark); }
+
+    .patient-list { list-style: none; }
+    .patient-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+      font-weight: 500;
+    }
+
+    /* --- Tools Grid --- */
+    .main-tools h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 25px; }
+    
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .tool-card {
+      background: var(--white);
+      padding: 35px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--primary);
+      box-shadow: 0 20px 40px rgba(27, 130, 209, 0.08);
+    }
+
+    .tool-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 20px;
+      width: fit-content;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tool-card h4 { font-size: 1.25rem; margin-bottom: 12px; color: var(--text-dark); font-weight: 800; }
+    .tool-card p { font-size: 0.9rem; color: var(--text-gray); margin-bottom: 25px; flex-grow: 1; line-height: 1.6; }
+
+    .tool-action {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    @media (max-width: 968px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="{% url 'home' %}" class="logo">HEALT<span>HO</span></a>
+      <nav class="nav">
+        <a href="{% url 'home' %}" style="text-decoration:none; color:var(--text-gray); font-weight:600; font-size:0.9rem; margin-right:20px;">Home</a>
+        <a href="#" onclick="logout()" class="btn-logout">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-grid">
+      
+      <aside class="sidebar">
+        <div class="side-card profile-card">
+          <h4>Medical Profile</h4>
+          <h3 id="docName">Doctor Name</h3>
+          <p id="docSpec">Medical Specialist</p>
+          
+          <div class="info-item" style="border-top: 1px solid #dbeafe; padding-top: 15px;">
+            <span>License ID</span>
+            <strong id="docID">#000</strong>
+          </div>
+          <div class="info-item">
+            <span>Status</span>
+            <strong style="color: #059669;">Verified</strong>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h4>Recent Activity</h4>
+          <ul id="recentPatients" class="patient-list">
+            <li class="patient-item">No active records</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="main-tools">
+        <h2>Clinical Modules</h2>
+        
+        <div class="tools-grid">
+          
+          <a href="{% url 'smart_stethoscope_connect' %}" class="tool-card">
+            <span class="tool-tag">Acoustics</span>
+            <h4>Smart Stethoscope</h4>
+            <p>High-precision diagnostic tool for respiratory sound classification and pattern monitoring.</p>
+            <div class="tool-action">Launch Module &rarr;</div>
+          </a>
+
+          <a href="{% url 'xray_analysis' %}" class="tool-card">
+            <span class="tool-tag">Imaging</span>
+            <h4>X-Ray Analysis</h4>
+            <p>Automated analysis of chest radiographs to detect pulmonary and thoracic abnormalities.</p>
+            <div class="tool-action">Launch Module &rarr;</div>
+          </a>
+
+          <a href="{% url 'medimate' %}" class="tool-card">
+            <span class="tool-tag">Pharmacy</span>
+            <h4>Medimate</h4>
+            <p>Prescription support system for intelligent dosage calculation and medicine suggestions.</p>
+            <div class="tool-action">Launch Module &rarr;</div>
+          </a>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    document.getElementById("docName").innerText = localStorage.getItem("doctorName") || "Practitioner";
+    document.getElementById("docID").innerText   = "#" + (localStorage.getItem("doctorID") || "000");
+    document.getElementById("docSpec").innerText = localStorage.getItem("doctorSpec") || "Medical Specialist";
+
+    let patients = JSON.parse(localStorage.getItem("recentPatients")) || [];
+    let list = document.getElementById("recentPatients");
+
+    if (patients.length > 0) {
+      list.innerHTML = "";
+      patients.forEach(p => {
+        let li = document.createElement("li");
+        li.className = "patient-item";
+        li.textContent = p;
+        list.appendChild(li);
+      });
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "{% url 'doctor_login' %}";
+    }
+  </script>
+
+</body>
+</html>
