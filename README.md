@@ -44,12 +44,35 @@ healtho-project/
 │── manage.py
 │── requirements.txt
 
-##  Screenshots
 
+## Machine Learning Models & Performance
+
+Healtho integrates multiple AI models for different medical diagnostic tasks:
+
+| SN | Model | Classes / Detection | Accuracy |
+|----|------|-------------------|----------|
+| 1 |  Lung Sound Analysis | Aasthma, Pneumonia, Bronchitis, COPD, Normal | 90% |
+| 2 |  Brain Tumor Detection | Glioma, Meningioma, Pituitary, Normal | 86.12% |
+| 3 |  Stomach Tumor Detection | Tumor / No Tumor | 92% |
+| 4 |  Malaria Detection | Infected / Not Infected | 94% |
+| 5 |  Pneumonia Detection | Normal / Pneumonia | 89% |
+
+>  Note: These accuracies are based on trained models using available datasets and may vary in real-world scenarios.
+
+##  Screenshots
+###  Home Page
 <img width="1600" height="820" alt="image" src="https://github.com/user-attachments/assets/cd4e9a87-1a0e-443f-8678-44b7516a9ba4" />
-<img width="1600" height="796" alt="image" src="https://github.com/user-attachments/assets/ff79d1b2-712f-4edb-8dc8-5967092b7664" />
-<img width="1600" height="773" alt="image" src="https://github.com/user-attachments/assets/c890a594-27e7-4ad9-9264-85f91f22b658" />
+
+### AI Diagnostic Modules
 <img width="1600" height="797" alt="image" src="https://github.com/user-attachments/assets/80856401-3cfd-45a4-b06b-b6a35001321f" />
+
+### Medimate Dashboard
+<img width="1600" height="796" alt="image" src="https://github.com/user-attachments/assets/ff79d1b2-712f-4edb-8dc8-5967092b7664" />
+
+### X-Ray Analysis Module
+<img width="1600" height="773" alt="image" src="https://github.com/user-attachments/assets/c890a594-27e7-4ad9-9264-85f91f22b658" />
+
+### Lung Sound Analysis Module
 <img width="1600" height="812" alt="image" src="https://github.com/user-attachments/assets/5220fff7-fdd1-4bf3-b74a-fc0906a14bc4" />
 
 
